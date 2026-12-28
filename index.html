@@ -283,6 +283,23 @@ body.pnview #fxs{visibility:hidden}
   html:not(.phd) #nav .chip.on{background:var(--btn)}
   html:not(.phd) #pnk{height:240px!important}
 }
+
+.epre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:200px;overflow:auto;margin:4px 0}
+#ap>.card:not(.head){content-visibility:auto;contain-intrinsic-size:auto 360px}
+@media (pointer:coarse){#fx .vn{filter:none!important}#lk .card,body>#lg form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* diseño: portada, tarjetas, línea de tiempo y letras */
+#ap>.card.head{padding:44px 22px 30px;border:0;border-radius:12px 12px 44px 44px;background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--ac) 42%,var(--card)),var(--card) 75%)!important}
+#ap>.card.head h1{font-size:clamp(34px,9vw,64px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+#ap>.card{border-radius:14px 30px}
+#ap>.card h2{font-size:25px;text-wrap:balance}
+.btn{min-height:46px;font-weight:700}
+#ft .card.m{border-radius:10px;padding:16px 16px 20px;border-top:5px solid var(--ac)}
+#ft .card.m h3{font-size:24px;line-height:1.2;margin:4px 0}
+#ft .card.m img,#ft .card.m video{width:100%;border-radius:6px;margin-top:12px}
+.kbox{min-height:280px}
+.ky{filter:none!important}
+.ky:not(.on){opacity:.62!important}
+.ky.on{opacity:1!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -599,6 +616,8 @@ te amo, hoy y siempre, y de aquí en adelante.</pre>
 <p class="mut" id="bks" style="margin:10px 0 0"></p>
 <p class="mut" id="pns" style="margin:6px 0 0;font-size:13px"></p>
 <p class="mut" id="vrs" style="margin:6px 0 0;font-size:13px"></p>
+<h3 style="margin:14px 0 4px">Errores nuevos</h3><pre id="lgn" class="epre"></pre><button type="button" class="lnk" id="lgok">Marcar como solucionados</button>
+<details style="margin:8px 0"><summary>Errores ya solucionados</summary><pre id="lgf" class="epre"></pre></details>
 <details id="lgd" style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">Ver registro de errores</summary><pre id="lgp" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:240px;overflow:auto;margin:6px 0 0"></pre><button type="button" class="lnk" id="lgc">Borrar registro</button></details>
 </div>
 </main>
@@ -1068,7 +1087,7 @@ $('cl').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset
 $('cq').addEventListener('input',()=>calRender(calE));
 [['Buscar','bus'],['Hoy','hy'],['Pensando en ti','pk'],['Pregunta','qd'],['Cuenta regresiva','cd'],['Película','mv'],['Resumen','rs'],['Cielo','cie'],['Jardín','jar'],['Calendario','calc'],['Galería','gcard'],['Música','mu'],['Piano','pn'],['Carta','car'],['Ábrela cuando','ab'],['Voz','vcard'],['Sorpresa','sp'],['Cápsulas','cap'],['Por hacer','todo'],['Logros','lg'],['Nuevo momento','nm'],['Línea de tiempo','ft'],['Seguridad','sec']].forEach(([t,id])=>{
   const b=E('button','chip',t);b.style.flex='none';b.dataset.t=id;
-  b.onclick=()=>{const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+  b.onclick=()=>{const el=$(id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),700)}};
   $('nav').appendChild(b);
 });
 document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
@@ -1149,7 +1168,7 @@ function lyricsUI(bx,ly,au,opt){
   draw();bx.append(tabs,kar,ctl);
   if(opt.show)upd();
 }
-function syncTool(srcFn,taES,taEN){
+function syncTool(srcFn,taES,taEN,done){let warned=0;
   const o=E('div'),w=E('div','wrap');
   o.style.cssText='position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--tx)';
   o.appendChild(w);document.body.appendChild(o);
@@ -1165,9 +1184,9 @@ function syncTool(srcFn,taES,taEN){
   const draw=()=>{cur.textContent=i<lines.length?lines[i]:(lines.length?'✓ Todas las líneas marcadas':'Escribe primero la letra en este idioma.');nx.textContent=i+1<lines.length?'Sigue: '+lines[i+1]:'';mk.disabled=i>=lines.length};
   const load=()=>{lines=ta().value.split('\n').map(l=>l.replace(/^\[\d+:\d+(?:\.\d+)?\]\s*/,'').trim()).filter(Boolean).filter(l=>!/^\[[^\]]*\]$/.test(l));stamps=[];i=0;draw()};
   sel.onchange=load;
-  mk.onclick=()=>{stamps[i]=Math.max(0,au.currentTime-0.25);i++;draw()};
+  mk.onpointerdown=()=>{stamps[i]=Math.max(0,au.currentTime-0.25);i++;draw()};
   bk.onclick=()=>{if(i>0){i--;draw();au.currentTime=Math.max(0,(stamps[i]||0)-1.5)}};
-  dn.onclick=()=>{if(stamps.length)ta().value=lines.map((l,k)=>(stamps[k]!=null?fmt(stamps[k])+' ':'')+l).join('\n');o.remove()};
+  dn.onclick=()=>{if(stamps.length&&i<lines.length&&!warned){warned=1;info.textContent='Faltan '+(lines.length-i)+' líneas. Sigue marcando, o toca «Listo» otra vez para guardar así.';return}if(stamps.length)ta().value=lines.map((l,k)=>(stamps[k]!=null?fmt(stamps[k])+' ':'')+l).join('\n');o.remove();if(done&&stamps.length)done(sel.value)};
   Promise.resolve(srcFn()).then(s=>{if(!s){info.textContent='Primero agrega o elige la canción de este momento.';mk.disabled=true;return}au.src=s}).catch(()=>{info.textContent='No se pudo cargar la canción.'});
   load();
 }
@@ -1734,7 +1753,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.28-b';
+const VER='2026.12.28-c';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -1752,12 +1771,16 @@ const goNew=async()=>{
 $('vrB').onclick=()=>{$('vrs').textContent='Comprobando…';checkUpd(true)};
 $('updB').onclick=goNew;
 const LOG=[],CR=[];
-const logTxt=()=>['Errores recientes:'].concat(LOG.length?LOG:['(ninguno)'],['','Últimas acciones:'],CR.length?CR:['(ninguna)']).join('\n');
+const logTxt=()=>['Errores nuevos:'].concat(newE().length?newE():['(ninguno)'],['','Ya solucionados:'],Object.keys(FIX),['','Registro completo:'],LOG.length?LOG:['(vacío)'],['','Últimas acciones:'],CR.length?CR:['(ninguna)']).join('\n');
 try{LOG.push(...JSON.parse(localStorage.getItem('errlog')||'[]').slice(-40))}catch(e){}
 const clean=m=>String(m).replace(/eyJ[\w.-]{20,}/g,'[token]').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[correo]').replace(/sb_\w{10,}/g,'[clave]').slice(0,300);
-const saveLog=()=>{try{localStorage.setItem('errlog',JSON.stringify(LOG.slice(-40)))}catch(e){}try{if($('lgd').open)$('lgp').textContent=logTxt()}catch(e){}};
-let lastE='',nE=1;
-const logE=m=>{m=clean(m);if(m===lastE&&LOG.length){nE++;LOG[LOG.length-1]=LOG[LOG.length-1].replace(/( ×\d+)?$/,' ×'+nE)}else{lastE=m;nE=1;LOG.push(new Date().toLocaleString('es')+' '+m);if(LOG.length>60)LOG.shift()}saveLog()};
+const saveLog=()=>{try{panel()}catch(e){}try{localStorage.setItem('errlog',JSON.stringify(LOG.slice(-40)))}catch(e){}try{if($('lgd').open)$('lgp').textContent=logTxt()}catch(e){}};
+let lastE='',nE=1,FIX={};try{FIX=JSON.parse(localStorage.getItem('errfix')||'{}')}catch(e){}
+const eKey=l=>l.replace(/^[\d\/]+, [\d:]+ /,'').replace(/ ×\d+$/,'').replace(/\d+ ms/,'ms');
+const saveFix=()=>{try{localStorage.setItem('errfix',JSON.stringify(FIX))}catch(e){}};
+const newE=()=>LOG.filter(l=>!FIX[eKey(l)]);
+const panel=()=>{$('lgn').textContent=newE().join('\n')||'Ninguno.';$('lgf').textContent=Object.entries(FIX).map(([k,d])=>d+' · '+k).join('\n')||'Ninguno todavía.'};
+const logE=m=>{m=clean(m);if(FIX[eKey(m)]){delete FIX[eKey(m)];saveFix()}if(m===lastE&&LOG.length){nE++;LOG[LOG.length-1]=LOG[LOG.length-1].replace(/( ×\d+)?$/,' ×'+nE)}else{lastE=m;nE=1;LOG.push(new Date().toLocaleString('es')+' '+m);if(LOG.length>60)LOG.shift()}saveLog()};
 addEventListener('offline',()=>logE('sin conexión'));
 addEventListener('online',()=>logE('conexión recuperada'));
 addEventListener('securitypolicyviolation',e=>logE('bloqueado por seguridad: '+e.violatedDirective+' '+String(e.blockedURI).slice(0,60)));
@@ -1776,6 +1799,8 @@ async function runDiag(){
 }
 $('dgB').onclick=runDiag;
 $('lgd').addEventListener('toggle',()=>{if($('lgd').open)$('lgp').textContent=logTxt()});
+$('lgok').onclick=()=>{newE().forEach(l=>FIX[eKey(l)]=new Date().toLocaleDateString('es'));saveFix();panel()};
+panel();
 $('lgc').onclick=()=>{LOG.length=0;lastE='';saveLog()};
 $('erB').onclick=async()=>{
   let p=lastPing;if(!p){try{p=await window.__ping()}catch(e){p={error:String(e)}}}
@@ -2154,7 +2179,18 @@ async function feed(docs){last=docs;
       const bx=document.createElement('div');bx.style.cssText='margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--in)';
       const hd=document.createElement('div');hd.style.cssText='display:flex;align-items:center;gap:10px';
       const nm=document.createElement('div');nm.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';nm.textContent='♫ '+m.so.n;
-      const pl=player(()=>mediaUrl(m.so));hd.append(nm);bx.append(hd,pl);if(m.ly)lyricsUI(bx,m.ly,pl.au,{key:'m'+s.id});d.appendChild(bx);
+      const pl=player(()=>mediaUrl(m.so));hd.append(nm);bx.append(hd,pl);if(m.ly){lyricsUI(bx,m.ly,pl.au,{key:'m'+s.id});
+        const all=[...(m.ly.es||[]),...(m.ly.en||[])];
+        if(!all.some(l=>l.t!=null))bx.append(E('p','mut','Esta letra todavía no tiene tiempos, por eso no avanza con la canción.'));
+        if(ME&&s.owner===ME.id){const sy=E('button','chip','🎯 Sincronizar letra');sy.style.cssText='display:block;margin:10px auto 0';
+          sy.onclick=()=>{pl.au.pause();const a={value:lrcT(m.ly.es)},b={value:lrcT(m.ly.en)};
+            syncTool(()=>mediaUrl(m.so),a,b,async lang=>{sy.textContent='Guardando…';
+              const main=lang==='es'?a:b,other=lang==='es'?b:a,n=t=>lrcP(t).length;
+              if(n(main.value)===n(other.value))other.value=lrcP(other.value).map(l=>l.x).join('\n');
+              try{await db.doc('moments/'+s.id).set({t:s.data().t,c:await sealJ(Object.assign({},m,{ly:lyOf(a.value,b.value,m.ly.og)}))});ls.s('lyoff:m'+s.id,'0');sy.textContent='Guardada ✓'}
+              catch(e){logE('guardar letra: '+e.message);sy.textContent='No se pudo guardar. Intenta de nuevo'}})};
+          bx.append(sy)}}
+      d.appendChild(bx);
     }
     const b=document.createElement('button');b.className='lnk';b.textContent='Eliminar';
     two(b,'Eliminar',()=>{b.disabled=true;db.doc('moments/'+s.id).delete().catch(()=>{b.disabled=false;b.textContent='No se pudo eliminar. Intenta de nuevo'})});

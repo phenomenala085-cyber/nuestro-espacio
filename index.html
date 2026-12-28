@@ -275,13 +275,25 @@ input[type=file]{width:100%;font-size:14px;color:var(--mut)}
 input[type=file]::file-selector-button{display:block;width:100%;margin:0 0 6px;min-height:44px;border:1px dashed var(--ac);border-radius:14px;background:var(--in);color:var(--tx);font:inherit;font-weight:600}
 body.pnview #fxs{visibility:hidden}
 @media (max-width:759px){#fxs{opacity:.35}#fxs i:nth-child(2n){display:none}}
+#dtabs{display:none}
+body:has(.kar:not([hidden])) #fxs{visibility:hidden}
 @media (min-width:1000px){
-  html:not(.phd) #ap.wrap{max-width:1360px;padding-left:236px;padding-right:28px}
-  html:not(.phd) #ap>#nav{position:fixed!important;z-index:20;top:16px!important;bottom:16px;left:max(16px,calc(50% - 664px));width:196px;display:flex!important;flex-direction:column;align-items:stretch;gap:2px!important;margin:0!important;padding:10px!important;overflow-x:hidden!important;overflow-y:auto!important;border:1px solid var(--bd);border-radius:20px}
-  html:not(.phd) #nav .chip{text-align:left;background:transparent;border-color:transparent;box-shadow:none;padding:8px 12px}
-  html:not(.phd) #nav .chip:hover{background:var(--in)}
-  html:not(.phd) #nav .chip.on{background:var(--btn)}
-  html:not(.phd) #pnk{height:240px!important}
+  html:not(.phd) #ap.wrap:not([hidden]){display:grid;column-count:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start;align-content:start;max-width:1120px;padding:20px 28px 64px}
+  html:not(.phd) #ap>*{margin:0!important;min-width:0}
+  html:not(.phd) #ap>#nav,html:not(.phd) #ap>.sect{display:none!important}
+  html:not(.phd) #ap>#dtabs{display:flex;grid-column:1/-1;order:-2;position:sticky;top:12px;z-index:20;justify-self:center;gap:4px;padding:6px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  #dtabs button{border:0;background:none;color:var(--tx);font:600 15px system-ui,sans-serif;padding:11px 24px;border-radius:999px;cursor:pointer}
+  #dtabs button[aria-pressed=true]{background:var(--btn);color:#fff}
+  html:not(.phd) #ap>.card.head,html:not(.phd) #ap>#ft,html:not(.phd) #ap>#nm,html:not(.phd) #ap>#bus,html:not(.phd) #ap>#sec,html:not(.phd) #ap>#bkn,html:not(.phd) #ap>#phn{grid-column:1/-1;width:100%;max-width:none}
+  html:not(.phd) #ap>.card.head{order:-1;padding:56px 40px 40px;border-radius:28px}
+  html:not(.phd) #ap>#ft,html:not(.phd) #ap>#nm,html:not(.phd) #ap>#sec{max-width:760px;justify-self:center}
+  html:not(.phd) #ap>.card{border-radius:22px;padding:26px}
+  html:not(.phd) #ap .card:hover{transform:none}
+  html:not(.phd) #ap[data-view=inicio]>:not(#dtabs,.head,#bkn,#phn,#bus,#hy,#hoy,#pk,#qd,#cd){display:none!important}
+  html:not(.phd) #ap[data-view=recuerdos]>:not(#dtabs,#nm,#ft,#calc,#gcard,#mv,#rs,#cie,#jar){display:none!important}
+  html:not(.phd) #ap[data-view=musica]>:not(#dtabs,#mu,#pn){display:none!important}
+  html:not(.phd) #ap[data-view=juntos]>:not(#dtabs,#car,#ab,#vcard,#sp,#cap,#todo,#lg){display:none!important}
+  html:not(.phd) #ap[data-view=ajustes]>:not(#dtabs,#sec){display:none!important}
 }
 
 .epre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:200px;overflow:auto;margin:4px 0}
@@ -1753,7 +1765,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.28-c';
+const VER='2026.12.28-d';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -2179,7 +2191,13 @@ async function feed(docs){last=docs;
       const bx=document.createElement('div');bx.style.cssText='margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--in)';
       const hd=document.createElement('div');hd.style.cssText='display:flex;align-items:center;gap:10px';
       const nm=document.createElement('div');nm.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';nm.textContent='♫ '+m.so.n;
-      const pl=player(()=>mediaUrl(m.so));hd.append(nm);bx.append(hd,pl);if(m.ly){lyricsUI(bx,m.ly,pl.au,{key:'m'+s.id});
+      const pl=player(()=>mediaUrl(m.so));hd.append(nm);bx.append(hd,pl);if(m.ly){const off=+ls.g('lyoff:m'+s.id)||0;
+        if(off&&ME&&s.owner===ME.id&&!ls.g('baked:'+s.id)){ls.s('baked:'+s.id,'1');
+          const mv=a=>(a||[]).map(l=>({x:l.x,t:l.t==null?null:Math.max(0,l.t+off)}));
+          sealJ(Object.assign({},m,{ly:Object.assign({},m.ly,{es:mv(m.ly.es),en:mv(m.ly.en)})}))
+            .then(c=>db.doc('moments/'+s.id).set({t:s.data().t,c})).then(()=>ls.s('lyoff:m'+s.id,'0'))
+            .catch(e=>{ls.s('baked:'+s.id,'');logE('guardar ajuste: '+e.message)})}
+        lyricsUI(bx,m.ly,pl.au,{key:'m'+s.id});
         const all=[...(m.ly.es||[]),...(m.ly.en||[])];
         if(!all.some(l=>l.t!=null))bx.append(E('p','mut','Esta letra todavía no tiene tiempos, por eso no avanza con la canción.'));
         if(ME&&s.owner===ME.id){const sy=E('button','chip','🎯 Sincronizar letra');sy.style.cssText='display:block;margin:10px auto 0';
@@ -2716,6 +2734,14 @@ function playSong(name){
   PN.seq(S,ms=>ms.forEach(m=>{const k=pnKeys().querySelector('[data-m="'+m+'"]');if(!k)return;k.classList.add('on');setTimeout(()=>k.classList.remove('on'),230);const r=k.getBoundingClientRect();if(r.width)noteFly(r.left+r.width/2,r.top)}));
 }
 pnBuild();
+/* pestañas de computadora */
+(()=>{const G={"inicio": ".head,#bkn,#phn,#bus,#hy,#hoy,#pk,#qd,#cd", "recuerdos": "#nm,#ft,#calc,#gcard,#mv,#rs,#cie,#jar", "musica": "#mu,#pn", "juntos": "#car,#ab,#vcard,#sp,#cap,#todo,#lg", "ajustes": "#sec"},N={inicio:'Inicio',recuerdos:'Recuerdos',musica:'Música',juntos:'Juntos',ajustes:'Ajustes'},A=$('ap'),bar=E('div');bar.id='dtabs';
+  const show=v=>{if(A.dataset.view===v)return;A.dataset.view=v;[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));try{cieRender();jarRender()}catch(e){}};
+  Object.keys(N).forEach(k=>{const b=E('button','',N[k]);b.type='button';b.dataset.v=k;b.onclick=()=>{show(k);scrollTo(0,0)};bar.appendChild(b)});
+  A.prepend(bar);show('inicio');
+  const siv=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(o){const c=this.closest('#ap>*');if(c){const k=Object.keys(G).find(k=>c.matches(G[k]));if(k)show(k)}siv.call(this,o)};
+})();
 /* en iPhone, que el piano suene aunque esté en modo silencio */
 const iosAudio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
 ['pnk','pnb'].forEach(i=>$(i).addEventListener('pointerdown',iosAudio,true));

@@ -225,7 +225,7 @@ body.reduce .rv{opacity:1;transform:none}
   html:not(.phd) .big{font-size:76px}
   html:not(.phd) #cvi{max-height:420px}
 }
-@media (min-width:1700px){html:not(.phd) #ap.wrap{max-width:1640px;column-count:3}}
+@media (min-width:1700px){html:not(.phd) #ap.wrap{max-width:1800px;column-count:3}}
 @media (hover:hover) and (pointer:fine){
   .card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(3,10,24,.34),inset 0 1px 0 rgba(255,255,255,.08)}
   .card.rv.in:hover{transition:transform .35s,box-shadow .35s}
@@ -264,6 +264,25 @@ body.reduce .bdo .bln{display:none}
 .song{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 26%,#0a1420),#0a1420)!important}
 @media (min-width:1000px){html:not(.phd) .card.head>*:not(#cvw):not(#seas):not(#ed):not(#lkb){max-width:640px;margin-left:auto;margin-right:auto;width:100%}html:not(.phd) .card.head>#seas{width:auto}}
 #ft .card.m{content-visibility:auto;contain-intrinsic-size:auto 420px}
+
+/* video: adornos, piano, botones, iPhone y escritorio */
+button,.chip,.btn,#pnk{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#pnk{touch-action:none;-webkit-touch-callout:none;height:clamp(200px,32vh,260px)!important}
+#pnb{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pnb .chip{min-height:44px;margin:0}
+#pnb .chip:last-child:nth-child(odd){grid-column:1/-1}
+input[type=file]{width:100%;font-size:14px;color:var(--mut)}
+input[type=file]::file-selector-button{display:block;width:100%;margin:0 0 6px;min-height:44px;border:1px dashed var(--ac);border-radius:14px;background:var(--in);color:var(--tx);font:inherit;font-weight:600}
+body.pnview #fxs{visibility:hidden}
+@media (max-width:759px){#fxs{opacity:.35}#fxs i:nth-child(2n){display:none}}
+@media (min-width:1000px){
+  html:not(.phd) #ap.wrap{max-width:1360px;padding-left:236px;padding-right:28px}
+  html:not(.phd) #ap>#nav{position:fixed!important;z-index:20;top:16px!important;bottom:16px;left:max(16px,calc(50% - 664px));width:196px;display:flex!important;flex-direction:column;align-items:stretch;gap:2px!important;margin:0!important;padding:10px!important;overflow-x:hidden!important;overflow-y:auto!important;border:1px solid var(--bd);border-radius:20px}
+  html:not(.phd) #nav .chip{text-align:left;background:transparent;border-color:transparent;box-shadow:none;padding:8px 12px}
+  html:not(.phd) #nav .chip:hover{background:var(--in)}
+  html:not(.phd) #nav .chip.on{background:var(--btn)}
+  html:not(.phd) #pnk{height:240px!important}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -1715,7 +1734,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.28-a';
+const VER='2026.12.28-b';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -2507,7 +2526,8 @@ function spy(){
   spyT=0;let cur=null;const nav=$('nav');
   nav.querySelectorAll('.chip').forEach(c=>{if(cur)return;const el=$(c.dataset.t);if(!el||el.hidden||!el.offsetParent)return;const r=el.getBoundingClientRect();if(r.top<=150&&r.bottom>150)cur=c});
   nav.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===cur));
-  if(cur){const x=cur.offsetLeft-nav.clientWidth/2+cur.clientWidth/2;if(Math.abs(nav.scrollLeft-x)>40)nav.scrollTo({left:x,behavior:'smooth'})}
+  if(cur){const x=cur.offsetLeft-nav.clientWidth/2+cur.clientWidth/2;if(Math.abs(nav.scrollLeft-x)>40)nav.scrollTo({left:x,behavior:'smooth'});
+    if(nav.scrollHeight>nav.clientHeight+4)nav.scrollTo({top:cur.offsetTop-nav.clientHeight/2,behavior:'smooth'})}
 }
 addEventListener('scroll',()=>{if(!spyT)spyT=requestAnimationFrame(spy)},{passive:true});
 const RV=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');RV.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px',threshold:.03}):null;
@@ -2660,6 +2680,11 @@ function playSong(name){
   PN.seq(S,ms=>ms.forEach(m=>{const k=pnKeys().querySelector('[data-m="'+m+'"]');if(!k)return;k.classList.add('on');setTimeout(()=>k.classList.remove('on'),230);const r=k.getBoundingClientRect();if(r.width)noteFly(r.left+r.width/2,r.top)}));
 }
 pnBuild();
+/* en iPhone, que el piano suene aunque esté en modo silencio */
+const iosAudio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+['pnk','pnb'].forEach(i=>$(i).addEventListener('pointerdown',iosAudio,true));
+/* sin adornos encima mientras se ve el piano */
+if('IntersectionObserver' in window)new IntersectionObserver(es=>document.body.classList.toggle('pnview',es[es.length-1].isIntersecting),{threshold:.3}).observe($('pnk'));
 
 /* ---- cumpleaños ---- */
 function bdayInfo(){

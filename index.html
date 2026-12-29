@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nuestro espacio</title>
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eaf6ff;--card:#fff;--tx:#10324a;--mut:#4f7189;--bd:#cfe6f7;--in:#f7fbff;--ac:#1b7fd0;--btn:#1b7fd0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1c2b;--card:#12293d;--tx:#e6f3ff;--mut:#93b6d1;--bd:#24435d;--in:#0e2133;--ac:#5db4f5}}
@@ -382,7 +382,22 @@ body:has(.kar:not([hidden])) #fxs{visibility:hidden}
 #ap>#dtabs button::before{content:""!important;width:22px;height:22px;margin:0 auto 3px;background:currentColor;-webkit-mask-size:contain;mask-size:contain}
 .fold>h2{cursor:pointer;margin-bottom:0}.fold>h2::before{content:"+";float:right;font:300 28px/1 system-ui;color:var(--ac)}.fold.open>h2::before{content:"−"}
 #ap>.card.fold:not(.open)>:not(h2){display:none!important}
-#mapa{height:360px;border-radius:18px;margin-bottom:12px;z-index:0}.pin{color:#e0245e;font-size:30px;line-height:32px;text-align:center;text-shadow:0 1px 4px #0008}
+#ap>#xmap,#ap>#xbk{color:#fff;border:0}
+#ap>#xmap{background:radial-gradient(1px 1px at 20% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 15%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff 99%,transparent),radial-gradient(1px 1px at 40% 80%,#fff 99%,transparent),linear-gradient(160deg,#1b1f4b,#3b1d52 55%,#0b0f24)}
+#ap>#xbk{background:linear-gradient(135deg,#5a1830,#a8435a 60%,#c9885a)}
+#xmap h2,#xbk h2,#xmap h3,#xbk .mut,#xmap .mut,#ap>.card.fold#xmap>h2::before,#ap>.card.fold#xbk>h2::before{color:#fff!important}
+#ap>.card.fold#xmap:not(.open)>p.mut,#ap>.card.fold#xbk:not(.open)>p.mut{display:block!important}
+#mapa{height:min(62vh,460px);border-radius:24px;overflow:hidden;margin:12px 0;background:radial-gradient(circle,#27305e,#05070f);box-shadow:0 0 40px #7aa2ff55}
+.stats{display:inline-block;margin:10px 0;padding:6px 14px;border-radius:99px;background:#ffffff1f;font-size:13px}
+.sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sbar>input{flex:1;min-width:0;margin:0!important}
+#xmap .btn{background:#fff;color:#2a1840;min-height:40px;padding:8px 14px;box-shadow:none}
+.res .btn{display:block;width:100%;text-align:left;margin-top:6px;font-weight:500;font-size:14px}
+.pform:not(:empty){background:#ffffff17;border:1px solid #ffffff33;border-radius:20px;padding:16px;margin-top:12px}.pform>*{margin-top:8px}
+.posts{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px;padding-bottom:8px}
+.post{position:relative;flex:0 0 82%;max-width:300px;scroll-snap-align:center;background:#fffaf3;color:#2b1d25;border-radius:6px;padding:18px;border-top:10px solid hsl(var(--h),62%,58%);box-shadow:0 14px 26px -12px #000a}
+#xmap .post h3{color:#2b1d25!important;font:600 26px/1.15 'Cormorant Garamond',Georgia,serif;margin:0 44px 4px 0}.post p{font:italic 19px/1.45 'Cormorant Garamond',Georgia,serif;white-space:pre-wrap;margin:10px 0}
+.post .btn{background:#f1e6dc!important;font-size:13px}.stamp{position:absolute;right:12px;top:12px;width:40px;height:46px;display:grid;place-items:center;border:2px dashed hsl(var(--h),62%,58%);color:hsl(var(--h),62%,48%);transform:rotate(8deg);font-size:22px}
+.pin{width:34px;height:34px;border:2px solid #fff;border-radius:50%;background:#e0245e;color:#fff;font-size:17px;box-shadow:0 0 0 6px #e0245e44;cursor:pointer}
 @keyframes zin{from{opacity:0;transform:scale(.9)}}body>div:not(#ap):not(#lk) img{animation:zin .35s ease both}
 #book{position:fixed;inset:0;z-index:9000;overflow:auto;background:#fffaf5;color:#231a1f;font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
 .bbar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#fffaf5}
@@ -1820,7 +1835,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.28-k';
+const VER='2026.12.29-a';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -2836,24 +2851,43 @@ bk.append(sel,btn('Crear libro',async()=>{note.textContent='Preparando…';try{
   for(const m of L){const g=E('section','pg');g.append(E('h3','',m.ti||''),E('small','',new Date(m.t).toLocaleDateString('es',{day:'numeric',month:'long'})),E('p','',m.tx||''));o.append(g);
     for(const x of (m.md||[]).filter(x=>x.ty.startsWith('image/')).slice(0,4)){const i=E('img');g.append(i);wait.push(mediaUrl(x).then(u=>{i.src=u;return i.decode()}).catch(()=>i.remove()))}}
   await Promise.all(wait);pr.disabled=false;note.textContent=''}catch(e){note.textContent='No se pudo crear.';logE('libro: '+e.message)}}),note);
-const mp=card('xmap','Nuestros lugares','Toca el mapa donde estuvieron juntos para dejar un corazón.'),box=E('div'),form=E('div'),info=E('p','mut');box.id='mapa';box.hidden=true;
-const load=()=>window.L?Promise.resolve():new Promise((ok,no)=>{const c=E('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';const j=E('script');j.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=()=>{j.remove();no(new Error('sin conexión'))};document.head.append(c,j)});
-let map,layer;
-const draw=async()=>{const P=await rows('places');layer.clearLayers();P.forEach(q=>{const d=E('div');d.append(E('b','',q.n));
-    if(q.mo)d.append(E('br'),btn('Ver recuerdo',()=>{const el=$('mo-'+q.mo);if(el)el.scrollIntoView({block:'start'})}));
-    const del=E('button','lnk','Quitar');del.onclick=async()=>{if(del.dataset.ok){await db.doc('places/'+q.id).delete();draw()}else{del.dataset.ok=1;del.textContent='Toca otra vez para quitar'}};
-    d.append(E('br'),del);L.marker([q.lat,q.lng],{icon:L.divIcon({className:'pin',html:'♥',iconSize:[32,32]})}).bindPopup(d).addTo(layer)});
-  if(P.length)map.fitBounds(P.map(q=>[q.lat,q.lng]),{maxZoom:13,padding:[30,30]})};
-const ask=async ll=>{const n=E('input');n.placeholder='Nombre del lugar';n.maxLength=60;const m=E('select');m.add(new Option('Sin recuerdo enlazado',''));
-  (await rows('moments')).forEach(x=>m.add(new Option(x.ti||'Momento',x.id)));
-  form.replaceChildren(n,m,btn('Guardar lugar',async()=>{if(!n.value.trim())return;try{await db.doc('places/'+crypto.randomUUID()).set({t:Date.now(),c:await sealJ({n:n.value.trim(),lat:ll.lat,lng:ll.lng,mo:m.value})});form.replaceChildren();draw()}catch(e){info.textContent='No se pudo guardar.';logE('lugar: '+e.message)}}))};
-const open=btn('Abrir mapa',async()=>{try{await load();box.hidden=false;open.hidden=true;map=L.map(box).setView([14.62,-90.52],11);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',referrerPolicy:'origin'}).addTo(map);
-    layer=L.layerGroup().addTo(map);map.on('click',e=>ask(e.latlng));await draw()}catch(e){info.textContent='No se pudo abrir el mapa. Revisa tu conexión.';logE('mapa: '+e.message)}});
-mp.append(open,box,form,info);
+const mp=card('xmap','Nuestro atlas','Cada lugar donde hemos estado juntos, en nuestro propio mundo.'),ML='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl';
+const q=E('input'),res=E('div','res'),stats=E('div','stats'),box=E('div'),form=E('div','pform'),list=E('div','posts'),info=E('p','mut'),bar=E('div','sbar'),acts=E('div','sbar');
+q.type='search';q.placeholder='Escribe una dirección o un lugar';q.enterKeyHint='search';box.id='mapa';
+let map,marks=[],P=[],spin=true,loading;
+const geo=async(path,params)=>{const r=await fetch('https://nominatim.openstreetmap.org/'+path+'?'+new URLSearchParams(Object.assign({format:'jsonv2',addressdetails:1,'accept-language':'es'},params)),{referrerPolicy:'origin'});if(!r.ok)throw new Error('búsqueda '+r.status);return r.json()};
+const fly=(lat,lng,z)=>{spin=false;if(map){box.scrollIntoView({behavior:'smooth',block:'center'});map.flyTo({center:[lng,lat],zoom:z||14,pitch:45,duration:4200,curve:1.6})}};
+const start=()=>loading||(loading=(async()=>{if(!window.maplibregl)await new Promise((ok,no)=>{const c=E('link');c.rel='stylesheet';c.href=ML+'.css';const j=E('script');j.src=ML+'.js';j.onload=ok;j.onerror=()=>{j.remove();no(new Error('sin conexión'))};document.head.append(c,j)});
+  map=new maplibregl.Map({container:box,style:'https://tiles.openfreemap.org/styles/liberty',center:[-90.52,14.62],zoom:1.3,attributionControl:{compact:true}});
+  map.on('style.load',()=>map.setProjection({type:'globe'}));
+  ['mousedown','touchstart','wheel'].forEach(t=>map.on(t,()=>spin=false));
+  map.on('click',async e=>{const{lat,lng}=e.lngLat;let j={};try{j=await geo('reverse',{lat,lon:lng,zoom:17})}catch(x){}ask(lat,lng,j.name||(j.display_name||'').split(',')[0],(j.address||{}).country_code)});
+  let last=0;const turn=ts=>{const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(spin&&ts<40000+t0){if(box.offsetWidth&&!document.hidden){const c=map.getCenter();c.lng+=dt*9;map.setCenter(c)}}requestAnimationFrame(turn)},t0=performance.now();requestAnimationFrame(turn);
+  await draw()})().catch(e=>{loading=null;info.textContent='No se pudo abrir el globo. Revisa tu conexión.';logE('atlas: '+e.message)}));
+const draw=async()=>{P=await rows('places');marks.forEach(m=>m.remove());marks=[];list.replaceChildren();
+  const cc=new Set(P.map(x=>x.cc).filter(Boolean)).size;stats.textContent=P.length?P.length+(P.length===1?' lugar':' lugares')+(cc?' · '+cc+(cc===1?' país':' países'):''):'Aún no hay lugares. Busca el primero.';
+  P.forEach((x,k)=>{const pin=E('button','pin','♥');pin.type='button';pin.title=x.n;pin.onclick=e=>{e.stopPropagation();fly(x.lat,x.lng);const c=list.children[k];setTimeout(()=>c&&c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}),4300)};
+    marks.push(new maplibregl.Marker({element:pin}).setLngLat([x.lng,x.lat]).addTo(map));
+    const c=E('article','post'),f=E('div','sbar');c.style.setProperty('--h',(k*67+330)%360);
+    c.append(E('span','stamp','♥'),E('h3','',x.n),E('small','',x.d?new Date(x.d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):''),E('p','',x.tx||'Un lugar nuestro.'));
+    const del=btn('Quitar',async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='¿Seguro?';return}try{await db.doc('places/'+x.id).delete();draw()}catch(e){logE('lugar: '+e.message)}});
+    f.append(btn('Volar ahí',()=>fly(x.lat,x.lng)),del);if(x.mo)f.append(btn('Recuerdo',()=>{const el=$('mo-'+x.mo);if(el)el.scrollIntoView({block:'start'})}));c.append(f);list.append(c)})};
+const ask=async(lat,lng,name,cc)=>{const n=E('input'),d=E('input'),t=E('textarea'),m=E('select');n.value=name||'';n.placeholder='Nombre del lugar';n.maxLength=60;d.type='date';t.placeholder='Escribe lo que vivieron aquí…';t.maxLength=400;
+  m.add(new Option('Sin recuerdo enlazado',''));(await rows('moments')).forEach(x=>m.add(new Option(x.ti||'Momento',x.id)));
+  const ok=btn('Guardar en nuestro atlas',async()=>{if(!n.value.trim()){n.focus();return}ok.disabled=true;
+    try{await db.doc('places/'+crypto.randomUUID()).set({t:Date.now(),c:await sealJ({n:n.value.trim(),lat,lng,cc,d:d.value,tx:t.value.trim(),mo:m.value})});form.replaceChildren();await draw();fly(lat,lng)}catch(e){ok.disabled=false;info.textContent='No se pudo guardar.';logE('lugar: '+e.message)}});
+  form.replaceChildren(E('h3','','Una nueva postal'),n,d,t,m,ok,btn('Cancelar',()=>form.replaceChildren()));form.scrollIntoView({behavior:'smooth',block:'nearest'})};
+const search=async()=>{const v=q.value.trim();if(!v)return;res.replaceChildren(E('p','mut','Buscando…'));
+  try{await start();const L=await geo('search',{q:v,limit:5});res.replaceChildren(...L.map(x=>btn(x.display_name,()=>{res.replaceChildren();fly(+x.lat,+x.lon,16);ask(+x.lat,+x.lon,x.name||v,(x.address||{}).country_code)})));
+    if(!L.length)res.replaceChildren(E('p','mut','No lo encontré. Prueba con la ciudad, o toca el punto en el globo.'))}catch(e){res.replaceChildren(E('p','mut','No se pudo buscar.'));logE('atlas: '+e.message)}};
+q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};bar.append(q,btn('Buscar',search));
+acts.append(btn('Estoy aquí',()=>navigator.geolocation.getCurrentPosition(async g=>{await start();fly(g.coords.latitude,g.coords.longitude,16);ask(g.coords.latitude,g.coords.longitude,'','')},()=>info.textContent='No tengo permiso para ver tu ubicación.')),
+  btn('Recorrer lugares',async()=>{await start();for(const x of P){if(!box.offsetWidth)break;fly(x.lat,x.lng,13);await new Promise(r=>setTimeout(r,6500))}}));
+mp.append(stats,bar,res,box,acts,form,list,info);
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();start()}}).observe(box);
 /* plegables */
 '#nm,#calc,#gcard,#mv,#rs,#cie,#jar,#car,#ab,#vcard,#sp,#cap,#todo,#lg,#xbk,#xmap'.split(',').forEach(q=>{const c=A.querySelector(':scope>'+q),h=c&&c.querySelector(':scope>h2');if(!h)return;
-  c.classList.add('fold');h.tabIndex=0;const t=()=>{c.classList.toggle('open');try{cieRender();jarRender()}catch(e){}if(map)setTimeout(()=>map.invalidateSize(),50)};h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter')t()}});
+  c.classList.add('fold');h.tabIndex=0;const t=()=>{c.classList.toggle('open');try{cieRender();jarRender()}catch(e){}if(map)setTimeout(()=>map.resize(),60)};h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter')t()}});
 A.querySelectorAll(':scope>.card h2').forEach(h=>h.childNodes.forEach(n=>{if(n.nodeType===3)n.data=n.data.replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').trimEnd()}));
 /* portada viva */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let q=0;addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const i=$('cvi');if(!i.hidden&&scrollY<innerHeight)i.style.transform='translateY('+scrollY*.22+'px)'})},{passive:true})}

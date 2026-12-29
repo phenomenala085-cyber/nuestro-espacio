@@ -340,6 +340,30 @@ body:has(.kar:not([hidden])) #fxs{visibility:hidden}
   html:not(.phd) #ap>.card.head #cvi:not([hidden])~#hv{margin-top:-110px}
   #dtabs button{font-size:19px!important}
 }
+#ap[data-view=inicio]>:not(#dtabs,.head,#bkn,#phn,#bus,#hy,#hoy,#pk,#qd,#cd){display:none!important}
+#ap[data-view=recuerdos]>:not(#dtabs,#nm,#ft,#calc,#gcard,#mv,#rs,#cie,#jar){display:none!important}
+#ap[data-view=musica]>:not(#dtabs,#mu,#pn){display:none!important}
+#ap[data-view=juntos]>:not(#dtabs,#car,#ab,#vcard,#sp,#cap,#todo,#lg){display:none!important}
+#ap[data-view=ajustes]>:not(#dtabs,#sec){display:none!important}
+/* barra de pestañas, tarjetas y piano */
+#ap>#nav,#ap>.sect{display:none!important}
+#ap:not([hidden]){padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+#ap>#dtabs{display:flex;position:fixed;z-index:40;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto!important;padding:6px;gap:2px;border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--bd);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+#ap>#dtabs button{flex:1;min-width:0;border:0;background:none;color:var(--mut);border-radius:20px;padding:8px 0;font:600 11px Inter,system-ui,sans-serif!important}
+#ap>#dtabs button::before{display:block;font-size:20px;line-height:1.2}
+#dtabs [data-v=inicio]::before{content:"⌂"}#dtabs [data-v=recuerdos]::before{content:"♥\FE0E"}#dtabs [data-v=musica]::before{content:"♫"}#dtabs [data-v=juntos]::before{content:"✦"}#dtabs [data-v=ajustes]::before{content:"⚙\FE0E"}
+#ap>#dtabs button[aria-pressed=true]{background:var(--btn);color:#fff}
+#toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+#ap>.card{border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px -22px rgba(0,0,0,.3)}
+#ap .btn,#ap .chip{border-radius:99px;letter-spacing:.01em}
+#ap input:not([type=range]):not([type=color]):not([type=checkbox]),#ap textarea,#ap select{border-radius:16px}
+#pnk{border:10px solid #17141c!important;border-top-width:16px!important;border-radius:18px!important;box-shadow:inset 0 4px 0 #9d2a42,0 18px 34px -14px rgba(0,0,0,.55)}
+@media (min-width:1000px){
+  html:not(.phd) #ap>#dtabs{position:sticky;left:auto;right:auto;bottom:auto;max-width:none}
+  html:not(.phd) #ap>#dtabs button{flex:none;padding:11px 26px;color:var(--tx);font:600 14px Inter,system-ui,sans-serif!important}
+  html:not(.phd) #ap>#dtabs button[aria-pressed=true]{color:#fff}
+  html:not(.phd) #ap>#dtabs button::before{display:none}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -1288,6 +1312,7 @@ function bloomTransition(mid){
   const end=()=>{if(done)return;done=true;swap();o.style.opacity=0;setTimeout(()=>o.remove(),700)};
   sk.onclick=end;setTimeout(swap,4300);setTimeout(end,5400);
 }
+let coverAmb=null,ambOn=true;
 function domColors(src){return new Promise(res=>{
   const i=new Image();
   i.onload=()=>{try{
@@ -1739,7 +1764,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.28-e';
+const VER='2026.12.28-f';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -2587,19 +2612,33 @@ const PN=(()=>{
     if(!LITE){const cv=c.createConvolver();cv.buffer=ir(c,1.1,2.6);master.connect(cv);cv.connect(wet);wet.connect(comp)}
     return master;
   }
+  /* cada nota se calcula una vez (cuerdas, armónicos y martillo) y luego solo se reproduce */
+  const BANK=new Map();
+  function sample(c,f){
+    const key=Math.round(f*10);let b=BANK.get(key);if(b)return b;
+    const sr=32000,T=Math.min(4.5,Math.max(1.6,3.2*Math.pow(262/f,.4))),n=sr*T|0;b=c.createBuffer(1,n,sr);const d=b.getChannelData(0);
+    for(let h=1;h<=10;h++){const fh=f*h*Math.sqrt(1+.0004*h*h);if(fh>sr*.45)break;
+      const str=h<=4?[.9994,1.0006]:[1],amp=Math.pow(h,-1.35)*(h%8?1:.2)/str.length,tau=T/3/(1+.45*(h-1));
+      for(const det of str){const w=2*Math.PI*fh*det/sr,k=2*Math.cos(w),m1=Math.exp(-1/(tau*.35*sr)),m2=Math.exp(-1/(tau*1.5*sr));
+        let y1=-Math.sin(w),y2=-Math.sin(2*w),a=amp*.65,z=amp*.35;
+        for(let q=0;q<n;q++){const y=k*y1-y2;y2=y1;y1=y;d[q]+=y*(a+z);a*=m1;z*=m2}}}
+    for(let q=0,l=0,L=sr*.015;q<L;q++){l+=(Math.random()*2-1-l)*.22;d[q]+=l*.3*(1-q/L)}
+    let top=0;for(let q=0;q<n;q++){if(q<96)d[q]*=q/96;if(q>n-6400)d[q]*=(n-q)/6400;const v=Math.abs(d[q]);if(v>top)top=v}
+    for(let q=0;q<n;q++)d[q]*=.9/top;
+    BANK.set(key,b);return b;
+  }
   function voice(c,dest,f,t,v,dur,ped){
     v=Math.max(.05,Math.min(1,v));
-    if(!c._w){const h=[0,1,.55,.3,.18,.11,.07,.045,.03];c._w=c.createPeriodicWave(new Float32Array(h.length),new Float32Array(h))}
-    const tau=(ped?4.2:2.7)*Math.pow(440/f,.5),o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
-    o.setPeriodicWave(c._w);o.frequency.value=f;
-    lp.type='lowpass';lp.Q.value=.4;lp.frequency.setValueAtTime(Math.min(12000,f*(3+9*v)),t);lp.frequency.setTargetAtTime(Math.min(12000,f*1.6),t,tau/6);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.45,t+.004);g.gain.setTargetAtTime(0,t+.006,tau/2.6);
-    if(dur)g.gain.setTargetAtTime(0,t+dur,ped?.3:.1);
-    const end=t+Math.min(6,dur?dur+(ped?1.5:.6):tau*2.4);
-    o.connect(lp);lp.connect(g);g.connect(dest);o.start(t);o.stop(end);
+    const o=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;
+    o.buffer=sample(c,f);t=Math.max(t,c.currentTime);
+    lp.type='lowpass';lp.Q.value=.3;lp.frequency.value=Math.min(14000,900+f*2+v*v*11000);
+    g.gain.setValueAtTime(v*.55,t);if(dur)g.gain.setTargetAtTime(0,t+dur,ped?.35:.09);
+    o.connect(lp);lp.connect(g);
+    if(pan){pan.pan.value=Math.max(-.45,Math.min(.45,Math.log2(f/392)*.25));g.connect(pan);pan.connect(dest)}else g.connect(dest);
+    const end=t+Math.min(o.buffer.duration,dur?dur+(ped?1.8:.5):9);o.start(t);o.stop(end);
     const x={o,g,t};LIVE.push(x);
-    o.onended=()=>{g.disconnect();lp.disconnect();const i=LIVE.indexOf(x);if(i>=0)LIVE.splice(i,1)};
-    if(LIVE.length>24){const old=LIVE.find(n=>n.t<=c.currentTime);if(old){LIVE.splice(LIVE.indexOf(old),1);try{old.g.gain.cancelScheduledValues(c.currentTime);old.g.gain.setTargetAtTime(0,c.currentTime,.02);old.o.stop(c.currentTime+.1)}catch(e){}}}
+    o.onended=()=>{lp.disconnect();g.disconnect();if(pan)pan.disconnect();const i=LIVE.indexOf(x);if(i>=0)LIVE.splice(i,1)};
+    if(LIVE.length>24){const old=LIVE.find(a=>a.t<=c.currentTime);if(old){LIVE.splice(LIVE.indexOf(old),1);try{old.g.gain.setTargetAtTime(0,c.currentTime,.03);old.o.stop(c.currentTime+.15)}catch(e){}}}
     return end;
   }
   const api={
@@ -2626,6 +2665,7 @@ const PN=(()=>{
       });
     },
     stop(){clearInterval(IV);TM.forEach(clearTimeout);TM.clear();if(SESS&&AC){const s=SESS;SESS=null;try{s.gain.setTargetAtTime(0,AC.currentTime,.05)}catch(e){}setTimeout(()=>{try{s.disconnect()}catch(e){}},500)}},
+    warm(){if(!AC||this.ready)return;this.ready=1;let m=60;const step=()=>{if(m>83)return;sample(AC,mf(m++));setTimeout(step,60)};step()},
     playing(){return !!SESS},
     phrase(mode){
       const P=mode==='min'?[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]]:[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
@@ -2721,7 +2761,7 @@ if($('lk'))sky($('lk'));
 const iosAudio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
 ['pnk','pnb'].forEach(i=>$(i).addEventListener('pointerdown',iosAudio,true));
 /* sin adornos encima mientras se ve el piano */
-if('IntersectionObserver' in window)new IntersectionObserver(es=>document.body.classList.toggle('pnview',es[es.length-1].isIntersecting),{threshold:.3}).observe($('pnk'));
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;document.body.classList.toggle('pnview',v);if(v)PN.warm()},{threshold:.3}).observe($('pnk'));
 
 /* ---- cumpleaños ---- */
 function bdayInfo(){

@@ -410,6 +410,20 @@ body:has(.kar:not([hidden])) #fxs{visibility:hidden}
 ::view-transition-new(root){animation:vin .5s .08s cubic-bezier(.2,.8,.2,1) both}
 @keyframes vout{to{opacity:0;transform:translateY(-12px)}}
 @keyframes vin{from{opacity:0;transform:translateY(48px)}}
+
+#ap>#xmap{background:radial-gradient(120% 60% at 50% 0,#17244d,#070b18 70%);border:1px solid #d9b46a55;box-shadow:0 30px 60px -30px #000c}
+#xmap h2{font-size:38px;background:linear-gradient(90deg,#fff,#f3d9a4);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.stage{position:relative;margin:14px -12px;color:#fff}
+.stage #mapa{height:min(68vh,520px);margin:0;border-radius:26px;box-shadow:none;border:1px solid #ffffff22;background:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 82% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 78%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1px 1px at 91% 55%,#fff,transparent),radial-gradient(1px 1px at 47% 9%,#fff,transparent),radial-gradient(circle,#101a3a,#02040a 75%)}
+.stage .sbar{position:absolute;z-index:2;top:12px;left:12px;right:12px;flex-wrap:nowrap;padding:5px;border-radius:99px;background:#0b1024e6;border:1px solid #ffffff33}
+.stage .sbar input{background:transparent!important;border:0!important;color:#fff!important}.stage .sbar input::placeholder{color:#ffffffa0}
+.stage .sbar .btn{background:linear-gradient(135deg,#f6dca0,#d9a857)!important;color:#201503!important;min-height:40px;padding:8px 16px;box-shadow:none}
+.stage .res{position:absolute;z-index:3;top:70px;left:12px;right:12px;max-height:60%;overflow:auto}.stage .res>*{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 14px;border-radius:16px;background:#0b1024f2;color:#fff;font-size:14px;box-shadow:none}
+.tools{position:absolute;z-index:2;left:12px;bottom:40px;display:flex;gap:6px}.tools button{border:1px solid #ffffff40;border-radius:99px;background:#0b1024d9;color:#fff;padding:9px 14px;font:600 12px system-ui}
+.stage.full{position:fixed;inset:0;z-index:9000;margin:0;background:#02040a}.stage.full #mapa{height:100%;border-radius:0}.stage.full .sbar{top:calc(12px + env(safe-area-inset-top,0px))}
+#xmap .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;background:none;width:100%}
+.stats div{text-align:center;padding:10px 4px;border-radius:18px;background:#ffffff0f;border:1px solid #d9b46a44}.stats b{display:block;font:600 30px 'Cormorant Garamond',Georgia,serif;color:#f3d9a4}.stats small{text-transform:uppercase;letter-spacing:.18em;font-size:10px;opacity:.75}
+@media (min-width:1000px){html:not(.phd) #ap>#xmap{grid-column:1/-1}.stage #mapa{height:640px}.post{flex-basis:300px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -1835,7 +1849,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.29-a';
+const VER='2026.12.29-b';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
@@ -2859,13 +2873,25 @@ const geo=async(path,params)=>{const r=await fetch('https://nominatim.openstreet
 const fly=(lat,lng,z)=>{spin=false;if(map){box.scrollIntoView({behavior:'smooth',block:'center'});map.flyTo({center:[lng,lat],zoom:z||14,pitch:45,duration:4200,curve:1.6})}};
 const start=()=>loading||(loading=(async()=>{if(!window.maplibregl)await new Promise((ok,no)=>{const c=E('link');c.rel='stylesheet';c.href=ML+'.css';const j=E('script');j.src=ML+'.js';j.onload=ok;j.onerror=()=>{j.remove();no(new Error('sin conexión'))};document.head.append(c,j)});
   map=new maplibregl.Map({container:box,style:'https://tiles.openfreemap.org/styles/liberty',center:[-90.52,14.62],zoom:1.3,attributionControl:{compact:true}});
-  map.on('style.load',()=>map.setProjection({type:'globe'}));
+  map.on('style.load',()=>{map.setProjection({type:'globe'});
+    map.addSource('sat',{type:'raster',tileSize:256,maxzoom:14,tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX</a> (Copernicus Sentinel data 2020), CC BY-NC-SA'});
+    const tag=map.getStyle().layers.find(l=>l.type==='symbol');
+    map.addLayer({id:'sat',type:'raster',source:'sat',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],13,1,15,0],'raster-saturation':.12,'raster-contrast':.08,'raster-fade-duration':300}},tag&&tag.id);
+    map.addSource('way',{type:'geojson',data:way()});
+    map.addLayer({id:'glow',type:'line',source:'way',paint:{'line-color':'#ffcf70','line-width':7,'line-blur':6,'line-opacity':.55}});
+    map.addLayer({id:'way',type:'line',source:'way',paint:{'line-color':'#fff1c9','line-width':1.6,'line-dasharray':[2,2]}});
+    if(map.setSky)map.setSky({'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,.8,7,0]});
+    if(map.setLight)map.setLight({anchor:'map',position:[1.5,90,80]})});
   ['mousedown','touchstart','wheel'].forEach(t=>map.on(t,()=>spin=false));
   map.on('click',async e=>{const{lat,lng}=e.lngLat;let j={};try{j=await geo('reverse',{lat,lon:lng,zoom:17})}catch(x){}ask(lat,lng,j.name||(j.display_name||'').split(',')[0],(j.address||{}).country_code)});
   let last=0;const turn=ts=>{const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(spin&&ts<40000+t0){if(box.offsetWidth&&!document.hidden){const c=map.getCenter();c.lng+=dt*9;map.setCenter(c)}}requestAnimationFrame(turn)},t0=performance.now();requestAnimationFrame(turn);
   await draw()})().catch(e=>{loading=null;info.textContent='No se pudo abrir el globo. Revisa tu conexión.';logE('atlas: '+e.message)}));
-const draw=async()=>{P=await rows('places');marks.forEach(m=>m.remove());marks=[];list.replaceChildren();
-  const cc=new Set(P.map(x=>x.cc).filter(Boolean)).size;stats.textContent=P.length?P.length+(P.length===1?' lugar':' lugares')+(cc?' · '+cc+(cc===1?' país':' países'):''):'Aún no hay lugares. Busca el primero.';
+const way=()=>{const R=Math.PI/180,v=x=>[Math.cos(x.lat*R)*Math.cos(x.lng*R),Math.cos(x.lat*R)*Math.sin(x.lng*R),Math.sin(x.lat*R)],C=[];
+  for(let i=1;i<P.length;i++){const a=v(P[i-1]),b=v(P[i]),w=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));if(w<1e-6)continue;const L=[];let prev=P[i-1].lng;
+    for(let k=0;k<=48;k++){const f=k/48,m=a.map((q,j)=>(Math.sin((1-f)*w)*q+Math.sin(f*w)*b[j])/Math.sin(w));let lng=Math.atan2(m[1],m[0])/R;while(lng-prev>180)lng-=360;while(prev-lng>180)lng+=360;prev=lng;L.push([lng,Math.atan2(m[2],Math.hypot(m[0],m[1]))/R])}C.push(L)}
+  return{type:'Feature',geometry:{type:'MultiLineString',coordinates:C}}};
+const draw=async()=>{P=await rows('places');if(map.getSource('way'))map.getSource('way').setData(way());marks.forEach(m=>m.remove());marks=[];list.replaceChildren();
+  const cc=new Set(P.map(x=>x.cc).filter(Boolean)).size;const first=P.map(x=>x.d).filter(Boolean).sort()[0];stats.replaceChildren(...[[P.length,P.length===1?'lugar':'lugares'],[cc,cc===1?'país':'países'],[first?first.slice(0,4):'—','desde']].map(([a,b])=>{const d=E('div');d.append(E('b','',String(a)),E('small','',b));return d}));
   P.forEach((x,k)=>{const pin=E('button','pin','♥');pin.type='button';pin.title=x.n;pin.onclick=e=>{e.stopPropagation();fly(x.lat,x.lng);const c=list.children[k];setTimeout(()=>c&&c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}),4300)};
     marks.push(new maplibregl.Marker({element:pin}).setLngLat([x.lng,x.lat]).addTo(map));
     const c=E('article','post'),f=E('div','sbar');c.style.setProperty('--h',(k*67+330)%360);
@@ -2883,7 +2909,13 @@ const search=async()=>{const v=q.value.trim();if(!v)return;res.replaceChildren(E
 q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};bar.append(q,btn('Buscar',search));
 acts.append(btn('Estoy aquí',()=>navigator.geolocation.getCurrentPosition(async g=>{await start();fly(g.coords.latitude,g.coords.longitude,16);ask(g.coords.latitude,g.coords.longitude,'','')},()=>info.textContent='No tengo permiso para ver tu ubicación.')),
   btn('Recorrer lugares',async()=>{await start();for(const x of P){if(!box.offsetWidth)break;fly(x.lat,x.lng,13);await new Promise(r=>setTimeout(r,6500))}}));
-mp.append(stats,bar,res,box,acts,form,list,info);
+const stage=E('div','stage'),home=E('div'),tools=E('div','tools');
+const tool=(t,f)=>{const b=E('button','',t);b.type='button';b.onclick=f;tools.append(b);return b};
+let sat=true;const mode=tool('Mapa',()=>{if(!map||!map.getLayer('sat'))return;sat=!sat;map.setLayoutProperty('sat','visibility',sat?'visible':'none');mode.textContent=sat?'Mapa':'Satélite'});
+tool('Planeta',()=>{if(map){map.flyTo({zoom:1.3,pitch:0,bearing:0,duration:2600});spin=false}});
+const big=tool('Ampliar',()=>{const on=!stage.classList.contains('full');stage.classList.toggle('full',on);(on?document.body:home).append(stage);big.textContent=on?'Cerrar':'Ampliar';if(map)setTimeout(()=>map.resize(),80)});
+stage.append(box,bar,res,tools);home.append(stage);
+mp.append(home,stats,acts,form,list,info);
 new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();start()}}).observe(box);
 /* plegables */
 '#nm,#calc,#gcard,#mv,#rs,#cie,#jar,#car,#ab,#vcard,#sp,#cap,#todo,#lg,#xbk,#xmap'.split(',').forEach(q=>{const c=A.querySelector(':scope>'+q),h=c&&c.querySelector(':scope>h2');if(!h)return;

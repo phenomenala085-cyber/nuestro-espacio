@@ -431,7 +431,7 @@ body:has(.kar:not([hidden])) #fxs{visibility:hidden}
 #spl b{font:italic 500 30px 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes splOut{to{opacity:0;visibility:hidden}}
 /* Noche dorada */
-html.lux,html.lux body{--bg:color-mix(in srgb,var(--sbg,#0b0e17) 45%,#07080d)!important;--card:color-mix(in srgb,var(--scd,#151b2e) 62%,#0d101a)!important;--tx:#f4efe6!important;--mut:#b0a89a!important;--ac:var(--sac,#dcbc7a)!important;--bd:color-mix(in srgb,var(--sac,#dcbc7a) 24%,transparent)!important;--in:color-mix(in srgb,var(--sbg,#0e1221) 55%,#07080d)!important;--btn:linear-gradient(135deg,color-mix(in srgb,var(--sac,#dcbc7a) 40%,#fff),color-mix(in srgb,var(--sac,#dcbc7a) 80%,#fff))!important;--hf:'Cormorant Garamond',Georgia,serif}
+html.lux,html.lux body{--bg:color-mix(in srgb,var(--sbg,#0b0e17) 45%,#07080d)!important;--card:color-mix(in srgb,var(--scd,#151b2e) 62%,#0d101a)!important;--tx:#f4efe6!important;--mut:#b0a89a!important;--ac:var(--sac,#dcbc7a)!important;--bd:color-mix(in srgb,var(--sac,#dcbc7a) 24%,transparent)!important;--in:color-mix(in srgb,var(--sbg,#0e1221) 55%,#07080d)!important;--btn:color-mix(in srgb,var(--sac,#dcbc7a) 78%,#fff)!important;--hf:'Cormorant Garamond',Georgia,serif}
 html.lux body{background:radial-gradient(100% 55% at 50% 0,color-mix(in srgb,var(--sac,#3b4a8a) 26%,transparent),transparent) fixed,var(--bg)!important}
 html.lux :is(#amb,#fx,#aur),html.lux:not([data-sea]) #fxs{display:none!important}
 html.lux #fxs{opacity:.32}html.lux #fxs i:nth-child(2n){display:none}
@@ -450,6 +450,20 @@ html.lux #hv .big{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 
 html.lux #hv .big+*{color:#aaa294}
 html.lux #ap>.card.head .lnk{font-size:13px;text-decoration:none;letter-spacing:.06em;color:#aaa294}
 html.lux #ft .card.m{border-top:1px solid #dcbc7a;border-radius:18px}
+
+/* legibilidad y orden */
+html.lux #ap .chip.on{color:#1b1406!important}
+html.lux #hyg{font:500 32px/1.15 'Cormorant Garamond',Georgia,serif!important}
+html.lux #ap>.card{padding:26px 22px}
+html.lux #ap .btn{width:100%;min-height:50px;margin-left:0!important;margin-right:0!important;font-size:15px;letter-spacing:.03em}
+html.lux #xmap .btn,html.lux .post .btn,html.lux .stage .btn{width:auto;min-height:40px}
+html.lux .res .btn{width:100%}
+#ap #sec div:has(>#dgB){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+#sec div:has(>#dgB)>*{margin:0!important;min-width:0;width:100%;max-width:none}
+#sec div:has(>#dgB)>:is(select,span:not(.chip),small,.mut){grid-column:1/-1}
+#sec div:has(>#dgB)>.chip{border-radius:16px;min-height:52px;font-size:14px;line-height:1.25}
+html.lux #ap>#dtabs{background:var(--card);box-shadow:0 0 0 1px var(--bd),0 0 22px 20px color-mix(in srgb,var(--bg) 88%,transparent)}
+html.lux #fxs{opacity:.16}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -1559,7 +1573,7 @@ function pkRender(f){
     const mine=ME&&x.owner===ME.id,r=E('div');
     r.style.cssText='padding:8px 0;border-top:1px solid var(--bd)';
     const nw=!mine&&x.t>seen;
-    r.append(E('div','',(nw?'🆕 ':'')+(x.k==='m'?'☀️ ':x.k==='n'?'🌙 ':'💗 ')+(mine?'Tú':(x.de||'Tu pareja'))+(x.k==='m'?' · buenos días':x.k==='n'?' · buenas noches':' pensó en ti')+' · '+ago(x.t)));
+    r.append(E('div','',(nw?'🆕 ':'')+(x.k==='m'?'☀️ ':x.k==='n'?'🌙 ':'💗 ')+(mine?(x.k?'Tú':'Mandaste un corazón'):(x.de||'Tu pareja'))+(x.k==='m'?' · buenos días':x.k==='n'?' · buenas noches':mine?'':' pensó en ti')+' · '+ago(x.t)));
     if(x.st&&STK[x.st]){const sk=E('div');sk.innerHTML=STK[x.st];sk.style.margin='4px 0';r.appendChild(sk)}
     if(pkEdit===x.id){
       const ta=E('textarea');ta.value=x.n||'';ta.style.cssText='min-height:90px;margin-top:6px';
@@ -1876,7 +1890,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.30-b';
+const VER='2026.12.31-a';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){

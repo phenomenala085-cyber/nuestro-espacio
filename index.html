@@ -465,6 +465,17 @@ html.lux .res .btn{width:100%}
 #sec div:has(>#dgB)>.chip{border-radius:16px;min-height:52px;font-size:14px;line-height:1.25}
 html.lux #ap>#dtabs{background:var(--card);box-shadow:0 0 0 1px var(--bd),0 0 22px 20px color-mix(in srgb,var(--bg) 88%,transparent)}
 html.lux #fxs{opacity:.16}
+
+/* la entrada se anima siempre, también con efectos reducidos */
+body .intro .in1{animation:inT 2.2s cubic-bezier(.2,.7,.2,1) both!important}
+body .intro .in2 span{animation-name:inW!important;animation-duration:1.1s!important;animation-timing-function:cubic-bezier(.2,.7,.2,1)!important;animation-fill-mode:forwards!important}
+body .intro{transition:opacity .65s!important}
+body .intro .in2 span:nth-child(1){animation-delay:2.10s!important}
+body .intro .in2 span:nth-child(2){animation-delay:2.32s!important}
+body .intro .in2 span:nth-child(3){animation-delay:2.54s!important}
+body .intro .in2 span:nth-child(4){animation-delay:2.76s!important}
+body .intro .in2 span:nth-child(5){animation-delay:2.98s!important}
+body .intro .in2 span:nth-child(6){animation-delay:3.20s!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel+Decorative:wght@700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Lobster&family=Pacifico&family=Playfair+Display:wght@600&display=swap">
@@ -612,7 +623,7 @@ te amo, hoy y siempre, y de aquí en adelante.</pre>
 <label>Color del texto (opcional)<input id="ttx" type="color" value="#e6f3ff"></label>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="tex" style="width:auto;margin:0"> Usar mis colores de tarjetas y texto</label>
 <label>Frase de la animación de entrada<input id="fan1" maxlength="40" placeholder="Te amo"></label>
-<label>Nombre en la animación de entrada<input id="fan2" maxlength="60" placeholder="Vivían Carolina Franco"></label>
+<label>Nombre en la animación de entrada<input id="fan2" maxlength="60" placeholder="Vivian Carolina Franco"></label>
 <label>Efecto de ambiente<select id="fxm"><option value="none">Ninguno</option><option value="auto">Según la temporada</option><option value="corazones">Corazones</option><option value="nieve">Nieve</option><option value="petalos">Pétalos</option><option value="luciernagas">Luciérnagas</option><option value="tulipanes">Tulipanes</option><option value="estrellas">Estrellas</option></select></label>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pam" checked style="width:auto;margin:0"> Ambiente animado con los colores de mis fotos</label>
 <label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="paur" checked style="width:auto;margin:0"> Colores del cielo según la hora del día</label>
@@ -1422,9 +1433,8 @@ function sky(box){
 }
 /* entrada: texto nítido animado solo con opacidad y movimiento (no se traba) */
 function bloomTransition(mid){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||RDX()){mid();return}
   const o=E('div','intro'),t=E('div','in1','Te amo'),n=E('div','in2'),sk=E('button','inskip','Saltar ▸');sk.type='button';
-  String((prof&&prof.fn)||'Vivían Carolina Franco').trim().split(/\s+/).forEach((w,k)=>{const x=E('span','',w);x.style.animationDelay=(2.1+k*.22)+'s';n.appendChild(x)});
+  String((prof&&prof.fn)||'Vivian Carolina Franco').replace(/Viv\u00edan/gi,'Vivian').trim().split(/\s+/).forEach((w,k)=>{const x=E('span','',w);x.style.animationDelay=(2.1+k*.22)+'s';n.appendChild(x)});
   o.append(t,n,sk);document.body.appendChild(o);sky(o);
   let done=false,sw=false;const swap=()=>{if(!sw){sw=true;mid()}};
   const end=()=>{if(done)return;done=true;swap();o.style.opacity=0;setTimeout(()=>o.remove(),700)};
@@ -1892,7 +1902,7 @@ function mvEdit(){
 }
 $('mvE').onclick=()=>{if(!MOM.length){$('mvs').textContent='Aún no hay momentos.';return}mvEdit()};
 $('au')._go=async t=>{const a=$('au');a.currentTime=t;a.play().catch(()=>{})};
-const VER='2026.12.31-b';
+const VER='2026.12.31-c';
 let feedLimit=12;
 $('vrs').textContent='Versión '+VER;
 async function checkUpd(show){
